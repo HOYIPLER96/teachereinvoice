@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>业乐教育中心收费系统 | TOON FUN LEARNING HUB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; background-color: #f3f4f6; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; }
+        .btn-add { background-color: #10b981; color: white; padding: 8px 16px; border-radius: 6px; transition: 0.3s; }
+        .btn-generate { background-color: #3b82f6; color: white; width: 100%; padding: 12px; border-radius: 8px; font-weight: bold; font-size: 1.1rem; margin-top: 10px; }
+        .btn-copy { background-color: #f59e0b; color: white; padding: 10px; border-radius: 6px; margin-top: 10px; cursor: pointer; text-align: center; }
+        input, textarea, select { border: 1px solid #d1d5db; padding: 8px; border-radius: 6px; width: 100%; margin-top: 4px; }
+        .schedule-row { display: grid; grid-template-columns: 2fr 1.5fr 3fr 40px; gap: 8px; margin-bottom: 8px; align-items: center; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-blue-800">📄 业乐教育中心｜TOON FUN LEARNING HUB</h1>
+            <p class="text-gray-600">补习收费与课表字帖生成系统</p>
+        </header>
+
+        <!-- 1. 基本资料 -->
+        <div class="card">
+            <h2 class="font-bold border-b pb-2 mb-4 text-blue-700">1️⃣ 学生基本资料 / Student Information</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label>学生姓名 / Student Name</label>
+                    <input type="text" id="studentName" placeholder="例如: Tan Xiao Ming">
+                </div>
+                <div>
+                    <label>补习月份 / Tuition Month</label>
+                    <input type="text" id="tuitionMonth" placeholder="例如: October 2024">
+                </div>
+            </div>
+            <div class="mt-4">
+                <label>补习科目 / Subjects (可多选)</label>
+                <div class="flex flex-wrap gap-4 mt-2">
+                    <label class="flex items-center"><input type="checkbox" name="subject" value="华语 Mandarin" class="w-4 h-4 mr-2"> 华语 (Mandarin)</label>
+                    <label class="flex items-center"><input type="checkbox" name="subject" value="英文 English" class="w-4 h-4 mr-2"> 英文 (English)</label>
+                    <label class="flex items-center"><input type="checkbox" name="subject" value="马来文 Malay" class="w-4 h-4 mr-2"> 马来文 (Malay)</label>
+                    <label class="flex items-center"><input type="checkbox" name="subject" value="数学 Mathematics" class="w-4 h-4 mr-2"> 数学 (Mathematics)</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 课表设定 -->
+        <div class="card">
+            <div class="flex justify-between items-center border-b pb-2 mb-4">
+                <h2 class="font-bold text-blue-700">2️⃣ 课表设定 / Class Schedule</h2>
+                <button onclick="addScheduleRow()" class="btn-add text-sm">+ 添加日期</button>
+            </div>
+            <div id="scheduleContainer">
+                <div class="schedule-row text-xs font-bold text-gray-500">
+                    <div>日期 Date</div>
+                    <div>时长 Duration</div>
+                    <div>教学内容 Focus</div>
+                    <div></div>
+                </div>
+                <!-- 动态行插入位置 -->
+            </div>
+        </div>
+
+        <!-- 3. 收费与备注 -->
+        <div class="card">
+            <h2 class="font-bold border-b pb-2 mb-4 text-blue-700">3️⃣ 费用与备注 / Fees & Remarks</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label>总堂数 / Total Classes</label>
+                    <input type="text" id="totalClasses" placeholder="例如: 4">
+                </div>
+                <div>
+                    <label>学费总额 / Total Fees (RM)</label>
+                    <input type="text" id="totalFees" placeholder="例如: 200">
+                </div>
+            </div>
+            <div class="mt-4">
+                <label>备注 / Remarks (可选)</label>
+                <textarea id="remarks" rows="2" placeholder="填写额外说明..."></textarea>
+            </div>
+        </div>
+
+        <button onclick="generateTemplates()" class="btn-generate">🚀 生成收费字帖 (Generate)</button>
+
+        <!-- 4. 输出结果 -->
+        <div id="outputSection" class="hidden mt-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 中文版 -->
+                <div class="card border-2 border-blue-200">
+                    <h3 class="font-bold text-center mb-2">🇨🇳 中文版本 (复制用)</h3>
+                    <textarea id="cnOutput" class="h-96 text-sm bg-gray-50 p-4" readonly></textarea>
+                    <div class="btn-copy" onclick="copyText('cnOutput')">复制中文版</div>
+                </div>
+                <!-- 英文版 -->
+                <div class="card border-2 border-blue-200">
+                    <h3 class="font-bold text-center mb-2">🇬🇧 English Version (For Copy)</h3>
+                    <textarea id="enOutput" class="h-96 text-sm bg-gray-50 p-4" readonly></textarea>
+                    <div class="btn-copy" onclick="copyText('enOutput')">Copy English Version</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始添加一行课表
+        window.onload = function() {
+            for(let i=0; i<4; i++) addScheduleRow();
+        }
+
+        function addScheduleRow() {
+            const container = document.getElementById('scheduleContainer');
+            const div = document.createElement('div');
+            div.className = 'schedule-row';
+            div.innerHTML = `
+                <input type="text" class="s-date" placeholder="10/10">
+                <input type="text" class="s-duration" placeholder="1.5h">
+                <input type="text" class="s-focus" placeholder="单元一">
+                <button onclick="this.parentElement.remove()" class="text-red-500 font-bold">✕</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function generateTemplates() {
+            const name = document.getElementById('studentName').value || "[Student Name]";
+            const month = document.getElementById('tuitionMonth').value || "[Month]";
+            const totalClasses = document.getElementById('totalClasses').value || "____";
+            const totalFees = document.getElementById('totalFees').value || "____";
+            const remarks = document.getElementById('remarks').value;
+
+            // 获取科目
+            let subjects = [];
+            document.querySelectorAll('input[name="subject"]:checked').forEach(cb => subjects.push(cb.value));
+            const subStrCN = subjects.map(s => s.split(' ')[0]).join('、');
+            const subStrEN = subjects.map(s => s.split(' ')[1]).join(', ');
+
+            // 获取课表
+            let scheduleItems = [];
+            document.querySelectorAll('.schedule-row').forEach((row, index) => {
+                const date = row.querySelector('.s-date')?.value;
+                const duration = row.querySelector('.s-duration')?.value;
+                const focus = row.querySelector('.s-focus')?.value;
+                if (date) scheduleItems.push({ date, duration, focus });
+            });
+
+            const scheduleStrCN = scheduleItems.map(item => `✅ ${item.date} (${item.duration}) - ${item.focus}`).join('\n');
+            const scheduleStrEN = scheduleItems.map(item => `✅ ${item.date} (${item.duration}) - ${item.focus}`).join('\n');
+
+            const rulesLink = "https://rulesonetoone.vercel.app/";
+            const tngLink = "https://payment.tngdigital.com.my/sc/bDLnHl3xkh";
+            const bankInfo = "Bank: Public Bank\nAcc: 6336732206\nName: HO YIP LER";
+
+            // 生成中文版
+            const cnResult = `📄 *业乐教育中心｜TOON FUN LEARNING HUB*\n*补习收费与课表确认通知*\n\nHi, 晚上好！😊\n这是 *${name}* 在 *${month}* 的补习安排：\n\n📚 *补习科目：*\n${subStrCN || "-"}\n\n📅 *上课日期与时间：*\n${scheduleStrCN || "未填写"}\n\n💰 *收费总额：*\n● 总堂数：${totalClasses}\n● 学费总额：*RM ${totalFees}*\n\n⚠️ *补习规则与条款：*\n付款前请家长务必阅读：\n🔗 ${rulesLink}\n\n💳 *付款方式：*\n请在开课前完成转账：\n\n*Public Bank*\n账号: 6336732206\n姓名: HO YIP LER\n\n或使用 *Touch 'n Go*：\n🔗 ${tngLink}\n\n📝 *备注：*\n${remarks || "无"}\n\n感谢您的配合与支持！🙏🏻`;
+
+            // 生成英文版
+            const enResult = `📄 *TOON FUN LEARNING HUB*\n*Tuition Fee & Schedule Notice*\n\nHi, good evening! 😊\nHere are the tuition details for *${name}* for *${month}*:\n\n📚 *Subjects:* \n${subStrEN || "-"}\n\n📅 *Class Schedule:* \n${scheduleStrEN || "Not specified"}\n\n💰 *Total Fees:* \n● Total Classes: ${totalClasses}\n● Total Tuition Fees: *RM ${totalFees}*\n\n⚠️ *Rules & Regulations:* \nKindly read before payment: \n🔗 ${rulesLink}\n\n💳 *Payment Method:* \nPayment to be made in advance: \n\n*Public Bank*\nAcc No: 6336732206\nName: HO YIP LER\n\nOR *Touch 'n Go*: \n🔗 ${tngLink}\n\n📝 *Remarks:* \n${remarks || "None"}\n\nThank you for your cooperation and support! 😊`;
+
+            document.getElementById('cnOutput').value = cnResult;
+            document.getElementById('enOutput').value = enResult;
+            document.getElementById('outputSection').classList.remove('hidden');
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        function copyText(id) {
+            const copyText = document.getElementById(id);
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+            alert("已成功复制到剪贴板！\nCopied to clipboard!");
+        }
+    </script>
+</body>
+</html>
